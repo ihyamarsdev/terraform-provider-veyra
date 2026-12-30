@@ -2,20 +2,26 @@
 
 Describes the projects, applications, variables and blueprints of an organization in [Veyra](https://github.com/ihyamarsdev/veyra), with Terraform or OpenTofu. Environments are not in it: branches and pull requests make those, and they end by themselves.
 
-It needs a Veyra with tokens of an organization, which came after 0.1.0. Neither the provider nor that version has been released yet.
+It needs Veyra 0.2.0 or newer.
 
-## Trying it
+## Using it
 
 1. In Veyra, make a token under **Access → Tokens**.
-2. Build the provider with `go build`, and point Terraform at this folder in `~/.terraformrc` (`~/.tofurc` for OpenTofu):
+2. Set `VEYRA_API_URL`, `VEYRA_TOKEN` and `VEYRA_ORGANIZATION_ID`.
+3. Name the provider, and run `terraform init`:
 
    ```hcl
-   provider_installation {
-     dev_overrides { "ihyamarsdev/veyra" = "/path/to/terraform-provider-veyra" }
-     direct {}
+   terraform {
+     required_providers {
+       veyra = {
+         source  = "ihyamarsdev/veyra"
+         version = "~> 0.1"
+       }
+     }
    }
    ```
-3. Set `VEYRA_API_URL`, `VEYRA_TOKEN` and `VEYRA_ORGANIZATION_ID`, and run `terraform plan`. There is no `terraform init` with an override.
+
+   It is not in OpenTofu's own registry. There, write `registry.terraform.io/ihyamarsdev/veyra` as the source.
 
 What each resource takes is in [docs](docs), with examples.
 
@@ -32,5 +38,16 @@ What each resource takes is in [docs](docs), with examples.
 |---|---|
 | `VEYRA_API=../veyra/target/debug/veyra-api scripts/test.sh` | Runs the tests against a real Veyra API and a throwaway PostgreSQL. Add `tofu` to use OpenTofu |
 | `go generate` | Writes `docs` from the schemas and examples |
+
+To try a build of your own, run `go build` and point Terraform at this folder in `~/.terraformrc`. There is no `terraform init` with an override.
+
+```hcl
+provider_installation {
+  dev_overrides { "ihyamarsdev/veyra" = "/path/to/terraform-provider-veyra" }
+  direct {}
+}
+```
+
+A tag such as `v0.1.0` publishes a signed release, which the Terraform Registry picks up.
 
 It needs Go, Docker, `jq`, Python and Terraform or OpenTofu.
