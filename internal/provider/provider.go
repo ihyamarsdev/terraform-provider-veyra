@@ -33,7 +33,7 @@ func (p *veyra) Metadata(_ context.Context, _ provider.MetadataRequest, resp *pr
 
 func (p *veyra) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Describes the projects, applications, variables and blueprints of an organization in [Veyra](https://github.com/ihyamarsdev/veyra).",
+		Description: "Preview environments on Kubernetes: the projects, applications, variables and blueprints of an organization in Veyra.",
 		Attributes: map[string]schema.Attribute{
 			"endpoint":        schema.StringAttribute{Optional: true, MarkdownDescription: "Where Veyra is, such as `https://veyra.example.com`. Or set `VEYRA_API_URL`."},
 			"token":           schema.StringAttribute{Optional: true, Sensitive: true, MarkdownDescription: "A token of the organization, made in Veyra under **Access → Tokens**. Better set as `VEYRA_TOKEN`."},

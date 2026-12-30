@@ -35,15 +35,15 @@ func (r *variable) Metadata(_ context.Context, _ resource.MetadataRequest, resp 
 
 func (r *variable) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "A variable of a project or an application. It takes effect on the next deployment of each environment.\n\n" +
+		MarkdownDescription: "A variable of a project or an application. It takes effect on the next deployment of each environment. A service in a blueprint only gets the variables the blueprint names.\n\n" +
 			"~> The value is kept in Terraform's state, secret or not. Set secrets that may not be there in Veyra itself, or read them from Doppler in the blueprint.",
 		Attributes: map[string]schema.Attribute{
 			"id":             idAttribute,
 			"project_id":     schema.StringAttribute{Optional: true, PlanModifiers: replace, MarkdownDescription: "For every application of the project. Give either this or `application_id`."},
-			"application_id": schema.StringAttribute{Optional: true, PlanModifiers: replace},
-			"key":            schema.StringAttribute{Required: true, PlanModifiers: replace},
-			"value":          schema.StringAttribute{Required: true, Sensitive: true},
-			"secret":         schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(false), MarkdownDescription: "Veyra never shows it again. Terraform cannot notice when someone changes it there."},
+			"application_id": schema.StringAttribute{Optional: true, PlanModifiers: replace, MarkdownDescription: "For one application. It wins over a variable of the project with the same key."},
+			"key":            schema.StringAttribute{Required: true, PlanModifiers: replace, MarkdownDescription: "The name the application sees. **Changing it makes a new variable.**"},
+			"value":          schema.StringAttribute{Required: true, Sensitive: true, MarkdownDescription: "Hidden in plans, but kept in Terraform's state."},
+			"secret":         schema.BoolAttribute{Optional: true, Computed: true, Default: booldefault.StaticBool(false), MarkdownDescription: "`true` keeps Veyra from ever showing it again; `false` unless set. Terraform cannot notice when someone changes it there."},
 		},
 	}
 }

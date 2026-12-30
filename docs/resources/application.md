@@ -29,36 +29,36 @@ resource "veyra_application" "web" {
 ### Required
 
 - `deploy` (Attributes) How it runs when no blueprint is used. (see [below for nested schema](#nestedatt--deploy))
-- `name` (String)
-- `project_id` (String)
+- `name` (String) Shown in the dashboard.
+- `project_id` (String) The project it is in. **Changing it makes a new application.**
 - `repository` (String) `owner/name` on GitHub.
-- `slug` (String) Short name. Another one makes a new application.
+- `slug` (String) Short name, used by workflows: 1 to 40 lowercase letters, digits and single dashes. **Changing it makes a new application.**
 
 ### Optional
 
 - `cluster_id` (String) The cluster to use. Taking it out of the configuration leaves it as it is. A cluster behind an agent must first be given to the project, on the cluster's page in Veyra.
-- `default_branch` (String)
-- `dockerfile` (Attributes) Lets Veyra build the image, in direct clusters. (see [below for nested schema](#nestedatt--dockerfile))
+- `default_branch` (String) `main` unless set.
+- `dockerfile` (Attributes) Lets Veyra build the image. Only in clusters without an agent. Give either this or `image`. (see [below for nested schema](#nestedatt--dockerfile))
 - `image` (String) An image built elsewhere. `{commit_sha}` is replaced. Give either this or `dockerfile`.
-- `policy` (String) Rules as JSON, for example with `jsonencode`. They can only be stricter than those above.
+- `policy` (String) Rules as JSON, with `jsonencode`: triggers, time limits and resources. See the [guide to policies](https://registry.terraform.io/providers/ihyamarsdev/veyra/latest/docs/guides/policies). Taking it out of the configuration removes the rules.
 - `preview_domain` (String) Must lie under the cluster's preview domain. Taking it out of the configuration leaves it as it is.
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
+- `id` (String) Given by Veyra.
 
 <a id="nestedatt--deploy"></a>
 ### Nested Schema for `deploy`
 
 Required:
 
-- `port` (Number)
+- `port` (Number) The port the application listens on.
 
 Optional:
 
-- `command` (List of String)
-- `health_path` (String) Must answer 2xx or 3xx. Without it a TCP connection is enough.
-- `replicas` (Number)
+- `command` (List of String) Replaces the command of the image: a list of words, not one sentence.
+- `health_path` (String) A path that starts with `/`. It must answer 2xx or 3xx. Without it a TCP connection is enough.
+- `replicas` (Number) 1 to 50; `1` unless set.
 - `run_as_user` (Number) Needed if the image does not give its user as a number.
 
 
@@ -73,7 +73,7 @@ Optional:
 
 - `context` (String) A folder in the repository; its root unless set.
 - `insecure_registry` (Boolean) Push over plain HTTP, for a registry inside a private network.
-- `path` (String)
+- `path` (String) The Dockerfile in the repository; `Dockerfile` unless set.
 
 ## Import
 

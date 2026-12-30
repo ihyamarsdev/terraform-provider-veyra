@@ -25,17 +25,17 @@ resource "veyra_project" "shop" {
 
 ### Required
 
-- `name` (String)
-- `slug` (String) Short name, used by workflows and in namespaces. Another one makes a new project.
+- `name` (String) Shown in the dashboard.
+- `slug` (String) Short name, used by workflows and in namespaces: 1 to 40 lowercase letters, digits and single dashes. **Changing it makes a new project.**
 
 ### Optional
 
 - `cluster_id` (String) The cluster to use. Taking it out of the configuration leaves it as it is. A cluster behind an agent must first be given to the project, on the cluster's page in Veyra.
-- `policy` (String) Rules as JSON, for example with `jsonencode`. They can only be stricter than those above.
+- `policy` (String) Rules as JSON, with `jsonencode`: triggers, time limits and resources. See the [guide to policies](https://registry.terraform.io/providers/ihyamarsdev/veyra/latest/docs/guides/policies). Taking it out of the configuration removes the rules.
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
+- `id` (String) Given by Veyra.
 
 ## Import
 

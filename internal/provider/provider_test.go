@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -208,6 +209,25 @@ resource "veyra_variable" "other" {
   value      = "ours"
 }`, ExpectError: regexp.MustCompile("already exists")},
 	}})
+}
+
+// What the guides show has to work.
+func TestAccGuides(t *testing.T) {
+	t.Parallel()
+	guides, err := filepath.Glob("../../examples/guides/*/main.tf")
+	if err != nil || len(guides) == 0 {
+		t.Fatal("no guides", err)
+	}
+	for _, guide := range guides {
+		t.Run(filepath.Base(filepath.Dir(guide)), func(t *testing.T) {
+			t.Parallel()
+			text, err := os.ReadFile(guide)
+			if err != nil {
+				t.Fatal(err)
+			}
+			resource.Test(t, resource.TestCase{ProtoV6ProviderFactories: factories, Steps: []resource.TestStep{{Config: string(text)}}})
+		})
+	}
 }
 
 func TestWaitsWhenAsked(t *testing.T) {

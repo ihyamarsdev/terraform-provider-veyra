@@ -3,13 +3,13 @@
 page_title: "veyra_variable Resource - veyra"
 subcategory: ""
 description: |-
-  A variable of a project or an application. It takes effect on the next deployment of each environment.
+  A variable of a project or an application. It takes effect on the next deployment of each environment. A service in a blueprint only gets the variables the blueprint names.
   ~> The value is kept in Terraform's state, secret or not. Set secrets that may not be there in Veyra itself, or read them from Doppler in the blueprint.
 ---
 
 # veyra_variable (Resource)
 
-A variable of a project or an application. It takes effect on the next deployment of each environment.
+A variable of a project or an application. It takes effect on the next deployment of each environment. A service in a blueprint only gets the variables the blueprint names.
 
 ~> The value is kept in Terraform's state, secret or not. Set secrets that may not be there in Veyra itself, or read them from Doppler in the blueprint.
 
@@ -28,18 +28,18 @@ resource "veyra_variable" "log_level" {
 
 ### Required
 
-- `key` (String)
-- `value` (String, Sensitive)
+- `key` (String) The name the application sees. **Changing it makes a new variable.**
+- `value` (String, Sensitive) Hidden in plans, but kept in Terraform's state.
 
 ### Optional
 
-- `application_id` (String)
+- `application_id` (String) For one application. It wins over a variable of the project with the same key.
 - `project_id` (String) For every application of the project. Give either this or `application_id`.
-- `secret` (Boolean) Veyra never shows it again. Terraform cannot notice when someone changes it there.
+- `secret` (Boolean) `true` keeps Veyra from ever showing it again; `false` unless set. Terraform cannot notice when someone changes it there.
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
+- `id` (String) Given by Veyra.
 
 ## Import
 

@@ -43,15 +43,15 @@ func (r *blueprint) Metadata(_ context.Context, _ resource.MetadataRequest, resp
 
 func (r *blueprint) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "A blueprint: the recipe of an environment. Every change of the definition is published as a new version. Environments that exist stay as they are.",
+		MarkdownDescription: "A blueprint: the recipe of an environment. Every change of the definition is published as a new version. Environments that exist stay as they are. Blueprints only run in clusters connected through the agent.",
 		Attributes: map[string]schema.Attribute{
 			"id":             idAttribute,
-			"project_id":     schema.StringAttribute{Required: true, PlanModifiers: replace},
-			"application_id": schema.StringAttribute{Required: true, PlanModifiers: replace, MarkdownDescription: "The application whose branches and pull requests get these environments."},
-			"slug":           schema.StringAttribute{Required: true, PlanModifiers: replace},
-			"name":           schema.StringAttribute{Required: true},
+			"project_id":     schema.StringAttribute{Required: true, PlanModifiers: replace, MarkdownDescription: "The project it is in. **Changing it makes a new blueprint.**"},
+			"application_id": schema.StringAttribute{Required: true, PlanModifiers: replace, MarkdownDescription: "The application whose branches and pull requests get these environments. **Changing it makes a new blueprint.**"},
+			"slug":           schema.StringAttribute{Required: true, PlanModifiers: replace, MarkdownDescription: "Short name, used by workflows: 1 to 40 lowercase letters, digits and single dashes. **Changing it makes a new blueprint.**"},
+			"name":           schema.StringAttribute{Required: true, MarkdownDescription: "Shown in the dashboard."},
 			"definition": schema.StringAttribute{Required: true, CustomType: jsontypes.NormalizedType{},
-				MarkdownDescription: "Services, stages and variables as JSON, with `jsonencode` or `file`. [What it may hold](https://github.com/ihyamarsdev/veyra/blob/main/docs/blueprints.md). In a Terraform string, write `$${{` for Veyra's `${{`."},
+				MarkdownDescription: "Services, stages and variables as JSON, with `jsonencode` or `file`. See the [guide to blueprints](https://registry.terraform.io/providers/ihyamarsdev/veyra/latest/docs/guides/blueprints). In a Terraform string, write `$${{` for Veyra's `${{`."},
 			"default": schema.BoolAttribute{Optional: true, Computed: true,
 				MarkdownDescription: "`true` makes it the one used when a workflow names none; do that for one blueprint of a project. Leave it out for the others. The first blueprint of a project becomes the default by itself. Veyra only removes the default once no other blueprint is left, so do not let it depend on another one."},
 			"version": schema.Int64Attribute{Computed: true, MarkdownDescription: "The version published last."},

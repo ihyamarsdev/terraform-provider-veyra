@@ -3,12 +3,12 @@
 page_title: "veyra_blueprint Resource - veyra"
 subcategory: ""
 description: |-
-  A blueprint: the recipe of an environment. Every change of the definition is published as a new version. Environments that exist stay as they are.
+  A blueprint: the recipe of an environment. Every change of the definition is published as a new version. Environments that exist stay as they are. Blueprints only run in clusters connected through the agent.
 ---
 
 # veyra_blueprint (Resource)
 
-A blueprint: the recipe of an environment. Every change of the definition is published as a new version. Environments that exist stay as they are.
+A blueprint: the recipe of an environment. Every change of the definition is published as a new version. Environments that exist stay as they are. Blueprints only run in clusters connected through the agent.
 
 ## Example Usage
 
@@ -45,11 +45,11 @@ resource "veyra_blueprint" "full" {
 
 ### Required
 
-- `application_id` (String) The application whose branches and pull requests get these environments.
-- `definition` (String) Services, stages and variables as JSON, with `jsonencode` or `file`. [What it may hold](https://github.com/ihyamarsdev/veyra/blob/main/docs/blueprints.md). In a Terraform string, write `$${{` for Veyra's `${{`.
-- `name` (String)
-- `project_id` (String)
-- `slug` (String)
+- `application_id` (String) The application whose branches and pull requests get these environments. **Changing it makes a new blueprint.**
+- `definition` (String) Services, stages and variables as JSON, with `jsonencode` or `file`. See the [guide to blueprints](https://registry.terraform.io/providers/ihyamarsdev/veyra/latest/docs/guides/blueprints). In a Terraform string, write `$${{` for Veyra's `${{`.
+- `name` (String) Shown in the dashboard.
+- `project_id` (String) The project it is in. **Changing it makes a new blueprint.**
+- `slug` (String) Short name, used by workflows: 1 to 40 lowercase letters, digits and single dashes. **Changing it makes a new blueprint.**
 
 ### Optional
 
@@ -57,7 +57,7 @@ resource "veyra_blueprint" "full" {
 
 ### Read-Only
 
-- `id` (String) The ID of this resource.
+- `id` (String) Given by Veyra.
 - `version` (Number) The version published last.
 
 ## Import

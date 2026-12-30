@@ -36,11 +36,11 @@ var (
 	stable  = []planmodifier.String{stringplanmodifier.UseStateForUnknown()}
 	replace = []planmodifier.String{stringplanmodifier.RequiresReplace()}
 
-	idAttribute        = schema.StringAttribute{Computed: true, PlanModifiers: stable}
+	idAttribute        = schema.StringAttribute{Computed: true, PlanModifiers: stable, MarkdownDescription: "Given by Veyra."}
 	clusterIDAttribute = schema.StringAttribute{Optional: true, Computed: true, PlanModifiers: stable,
 		MarkdownDescription: "The cluster to use. Taking it out of the configuration leaves it as it is. A cluster behind an agent must first be given to the project, on the cluster's page in Veyra."}
 	policyAttribute = schema.StringAttribute{Optional: true, CustomType: jsontypes.NormalizedType{},
-		MarkdownDescription: "Rules as JSON, for example with `jsonencode`. They can only be stricter than those above."}
+		MarkdownDescription: "Rules as JSON, with `jsonencode`: triggers, time limits and resources. See the [guide to policies](https://registry.terraform.io/providers/ihyamarsdev/veyra/latest/docs/guides/policies). Taking it out of the configuration removes the rules."}
 )
 
 func (r *project) Metadata(_ context.Context, _ resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -52,8 +52,8 @@ func (r *project) Schema(_ context.Context, _ resource.SchemaRequest, resp *reso
 		MarkdownDescription: "A project: applications that share rules and people. Veyra refuses to remove one that still has environments.",
 		Attributes: map[string]schema.Attribute{
 			"id":         idAttribute,
-			"slug":       schema.StringAttribute{Required: true, PlanModifiers: replace, MarkdownDescription: "Short name, used by workflows and in namespaces. Another one makes a new project."},
-			"name":       schema.StringAttribute{Required: true},
+			"slug":       schema.StringAttribute{Required: true, PlanModifiers: replace, MarkdownDescription: "Short name, used by workflows and in namespaces: 1 to 40 lowercase letters, digits and single dashes. **Changing it makes a new project.**"},
+			"name":       schema.StringAttribute{Required: true, MarkdownDescription: "Shown in the dashboard."},
 			"cluster_id": clusterIDAttribute,
 			"policy":     policyAttribute,
 		},

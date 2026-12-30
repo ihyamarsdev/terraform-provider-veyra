@@ -1,7 +1,8 @@
 terraform {
   required_providers {
     veyra = {
-      source = "ihyamarsdev/veyra"
+      source  = "ihyamarsdev/veyra"
+      version = "~> 0.1"
     }
   }
 }
