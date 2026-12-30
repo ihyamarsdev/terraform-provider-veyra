@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Runs the provider's tests against a real Veyra API, on a PostgreSQL that is thrown away.
-#   VEYRA_API=path/to/veyra-api scripts/test.sh          with Terraform
-#   VEYRA_API=path/to/veyra-api scripts/test.sh tofu     with OpenTofu
+#   scripts/test.sh          with Terraform
+#   scripts/test.sh tofu     with OpenTofu
+# It uses the published image. VEYRA_IMAGE names another, and VEYRA_API a veyra-api binary to use instead.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-: "${VEYRA_API:?set it to a veyra-api binary, for example ../veyra/target/debug/veyra-api}"
+image=${VEYRA_IMAGE:-ghcr.io/ihyamarsdev/veyra:0.2.0}
 tool=${1:-terraform}
-work=$(mktemp -d); pg=; api=
-trap '[ -z "$api" ] || kill "$api" 2>/dev/null || true; [ -z "$pg" ] || docker rm -f -v "$pg" >/dev/null; rm -rf "$work"' EXIT
+work=$(mktemp -d); pg=; api=; box=
+trap '[ -z "$api" ] || kill "$api" 2>/dev/null || true; [ -z "$box" ] || docker rm -f "$box" >/dev/null; [ -z "$pg" ] || docker rm -f -v "$pg" >/dev/null; rm -rf "$work"' EXIT
 
 pg=$(docker run -d -e POSTGRES_PASSWORD=test -p 127.0.0.1::5432 postgres:17-alpine)
 # Over TCP: the server that sets up the database only listens on a socket.
@@ -17,11 +18,18 @@ export DATABASE_URL=postgres://postgres:test@$(docker port "$pg" 5432/tcp)/postg
 export MASTER_KEY=$(openssl rand -base64 32) REQUESTS_PER_MINUTE=100000
 export LISTEN_ADDR=127.0.0.1:$(port) METRICS_ADDR=127.0.0.1:$(port)
 export PUBLIC_URL=http://$LISTEN_ADDR
-"$VEYRA_API" >"$work/log" 2>&1 & api=$!
+if [ -n "${VEYRA_API:-}" ]; then
+  "$VEYRA_API" >"$work/log" 2>&1 & api=$!
+  setup_code() { "$VEYRA_API" setup-code; }
+else
+  box=$(docker run -d --network host -e DATABASE_URL -e MASTER_KEY -e REQUESTS_PER_MINUTE -e LISTEN_ADDR -e METRICS_ADDR -e PUBLIC_URL "$image" veyra-api)
+  docker logs -f "$box" >"$work/log" 2>&1 &
+  setup_code() { docker exec "$box" veyra-api setup-code; }
+fi
 n=60; until curl -sf -o /dev/null "$PUBLIC_URL/readyz"; do n=$((n - 1)); [ $n -gt 0 ] || { tail -5 "$work/log" >&2; exit 1; }; sleep .5; done
 
 post() { curl -sSf -b "$work/jar" -c "$work/jar" -H "origin: $PUBLIC_URL" -H 'content-type: application/json' -d "$2" "$PUBLIC_URL/api/v1$1"; }
-post /auth/setup "{\"code\": \"$("$VEYRA_API" setup-code)\", \"email\": \"a@example.com\", \"name\": \"A\", \"password\": \"only-for-this-test\"}"
+post /auth/setup "{\"code\": \"$(setup_code)\", \"email\": \"a@example.com\", \"name\": \"A\", \"password\": \"only-for-this-test\"}"
 export VEYRA_API_URL=$PUBLIC_URL
 export VEYRA_ORGANIZATION_ID=$(post /organizations '{"slug": "acme", "name": "Acme"}' | jq -r .id)
 export VEYRA_TOKEN=$(post "/organizations/$VEYRA_ORGANIZATION_ID/tokens" '{"name": "test", "expires_in": "1h", "permissions": ["project.create", "project.read", "project.update", "project.delete",

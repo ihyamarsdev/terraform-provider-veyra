@@ -36,7 +36,7 @@ What each resource takes is in [docs](docs), with examples.
 
 | Command | Does |
 |---|---|
-| `VEYRA_API=../veyra/target/debug/veyra-api scripts/test.sh` | Runs the tests against a real Veyra API and a throwaway PostgreSQL. Add `tofu` to use OpenTofu |
+| `scripts/test.sh` | Runs the tests against the published image of Veyra and a throwaway PostgreSQL. Add `tofu` to use OpenTofu. Set `VEYRA_API=../veyra/target/debug/veyra-api` to use a build of your own |
 | `go generate` | Writes `docs` from the schemas and examples |
 
 To try a build of your own, run `go build` and point Terraform at this folder in `~/.terraformrc`. There is no `terraform init` with an override.
