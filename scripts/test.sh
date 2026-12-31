@@ -5,7 +5,7 @@
 # It uses the published image. VEYRA_IMAGE names another, and VEYRA_API a veyra-api binary to use instead.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-image=${VEYRA_IMAGE:-ghcr.io/ihyamarsdev/veyra:0.2.0}
+image=${VEYRA_IMAGE:-ghcr.io/ihyamarsdev/veyra:0.3.0}
 tool=${1:-terraform}
 work=$(mktemp -d); pg=; api=; box=
 trap '[ -z "$api" ] || kill "$api" 2>/dev/null || true; [ -z "$box" ] || docker rm -f "$box" >/dev/null; [ -z "$pg" ] || docker rm -f -v "$pg" >/dev/null; rm -rf "$work"' EXIT

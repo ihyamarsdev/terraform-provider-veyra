@@ -10,17 +10,23 @@ You need a running Veyra 0.2.0 or newer and an organization in it. To try Veyra 
 
 ## 1. Make a token
 
-In Veyra, open **Access → Tokens → Create token**, choose **View, create, change and delete**, and copy the token. It is shown once.
+In Veyra, open **Access → Tokens → Create token** and choose **View, create, change and delete**. Veyra then shows three lines, once. Copy them.
 
 ## 2. Tell Terraform where Veyra is
 
+Run those lines in a terminal:
+
 ```shell
 export VEYRA_API_URL=https://veyra.example.com
-export VEYRA_TOKEN=veyo_...
 export VEYRA_ORGANIZATION_ID=00000000-0000-0000-0000-000000000000
+export VEYRA_TOKEN=veyo_...
 ```
 
-The ID of the organization is in the answer of `GET /api/v1/organizations`, which you can open in the browser where you are signed in.
+Veyra 0.2.0 shows only the token. There, open `https://veyra.example.com/api/v1/organizations` in the browser where you are signed in; `id` is the ID of the organization.
+
+~> The `veyra` command reads `VEYRA_TOKEN` too, but cannot use this token. Run `unset VEYRA_TOKEN` before using the command, or use another terminal.
+
+Name the provider in `main.tf`:
 
 ```terraform
 terraform {

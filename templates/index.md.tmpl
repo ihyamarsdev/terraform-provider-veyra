@@ -40,7 +40,7 @@ The provider signs in with a token of the organization. Someone with the permiss
 |---|---|---|
 | `endpoint` | `VEYRA_API_URL` | Where Veyra is |
 | `token` | `VEYRA_TOKEN` | Starts with `veyo_`. It is shown once |
-| `organization_id` | `VEYRA_ORGANIZATION_ID` | The organization the token belongs to |
+| `organization_id` | `VEYRA_ORGANIZATION_ID` | The organization the token belongs to. Veyra shows it together with a new token, from 0.3.0 on |
 
 An argument wins over its environment variable. Keep the token out of your files: set `VEYRA_TOKEN`, or pass it from a secret store.
 
